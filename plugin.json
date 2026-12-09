@@ -1,0 +1,47 @@
+{
+  "Id": "6f920562-1570-4e63-991b-0b39e7d4a2e9",
+  "Name": "每日60秒新闻",
+  "Author": "qianlifeng",
+  "Version": "2.0.0",
+  "MinWoxVersion": "2.5.2",
+  "Description": "i18n:plugin_description",
+  "Icon": "relative:icon.jpeg",
+  "TriggerKeywords": ["60s"],
+  "Runtime": "WASM",
+  "Website": "https://github.com/qianlifeng/Wox.Plugin.60s",
+  "Entry": "wox_plugin_60s.wasm",
+  "SupportedOS": ["windows", "linux", "darwin"],
+  "Lifecycle": { "Mode": "on_demand" },
+  "Permissions": {
+    "Network": ["60s.viki.moe"],
+    "Capabilities": ["open_url", "clipboard_write"]
+  },
+  "Features": [
+    { "Name": "debounce", "Params": { "IntervalMs": "300" } },
+    { "Name": "ignoreAutoScore", "Params": {} }
+  ],
+  "I18n": {
+    "en_US": {
+      "plugin_description": "Daily 60-second news based on https://60s.viki.moe/v2/60s",
+      "fetch_failed_title": "Failed to fetch 60s news",
+      "no_results_title": "No news matches '%s'",
+      "no_news_title": "No news available",
+      "action_search_news": "Search this news",
+      "action_copy": "Copy",
+      "action_open_cover": "Open news image",
+      "header_title": "60s news - %s",
+      "tip_prefix": "Tip: %s"
+    },
+    "zh_CN": {
+      "plugin_description": "基于 https://60s.viki.moe/v2/60s 的每日新闻展示",
+      "fetch_failed_title": "获取 60s 新闻失败",
+      "no_results_title": "没有匹配 '%s' 的新闻",
+      "no_news_title": "暂无新闻",
+      "action_search_news": "搜索这条新闻",
+      "action_copy": "复制",
+      "action_open_cover": "打开新闻图片",
+      "header_title": "每日60秒新闻 - %s",
+      "tip_prefix": "微语：%s"
+    }
+  }
+}
