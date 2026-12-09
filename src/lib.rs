@@ -6,7 +6,8 @@ use wox_plugin::{
     WriteCacheOption,
 };
 
-const API_URL: &str = "https://60s.viki.moe/v2/60s";
+// The primary host can hit its Cloudflare quota (HTTP 429), so fall back to the official mirror.
+const API_URLS: &[&str] = &["https://60s.viki.moe/v2/60s", "https://60s.b23.run/v2/60s"];
 const CACHE_KEY: &str = "news_v1";
 const CACHE_TTL_SECS: u64 = 10 * 60;
 
@@ -109,34 +110,69 @@ fn filter_news(news: &[String], keyword: &str) -> Vec<String> {
         .collect()
 }
 
-/// Loads fresh cached news, if any.
-fn read_cached(ctx: &Context, api: &WoxApi) -> Option<NewsData> {
+/// Loads cached news, returning `(data, is_fresh)`.
+fn read_cached_entry(ctx: &Context, api: &WoxApi) -> Option<(NewsData, bool)> {
     let res = api.read_cache(ctx, ReadCacheOption::new(CACHE_KEY));
     if !res.success || !res.found {
         return None;
     }
     let entry: CacheEntry = serde_json::from_str(&res.data).ok()?;
-    if now_secs().saturating_sub(entry.ts) < CACHE_TTL_SECS {
-        Some(entry.data)
-    } else {
+    let fresh = now_secs().saturating_sub(entry.ts) < CACHE_TTL_SECS;
+    Some((entry.data, fresh))
+}
+
+/// Describes a non-2xx status so a plain-text error body is never parsed as JSON.
+fn http_status_error(status: i32) -> Option<String> {
+    if (200..300).contains(&status) {
         None
+    } else {
+        Some(format!("HTTP {status}"))
     }
 }
 
-fn fetch_news(ctx: &Context, api: &WoxApi) -> Result<NewsData, String> {
-    if let Some(data) = read_cached(ctx, api) {
-        return Ok(data);
-    }
+/// Fetches and parses one endpoint.
+fn fetch_from(ctx: &Context, api: &WoxApi, url: &str) -> Result<NewsData, String> {
     let resp = api.http_fetch(
         ctx,
-        HttpFetchOption::new(API_URL)
+        HttpFetchOption::new(url)
             .header("User-Agent", "Mozilla/5.0 Wox.Plugin.60s")
             .timeout_ms(6_000),
     );
     if !resp.success {
         return Err(format!("Network error: {}", resp.err_msg));
     }
-    let data = parse_response(&resp.body)?;
+    if let Some(err) = http_status_error(resp.status_code) {
+        return Err(err);
+    }
+    parse_response(&resp.body)
+}
+
+fn fetch_news(ctx: &Context, api: &WoxApi) -> Result<NewsData, String> {
+    let cached = read_cached_entry(ctx, api);
+    if let Some((data, true)) = cached {
+        return Ok(data);
+    }
+    let stale = cached.map(|(data, _)| data);
+    let mut last_err = String::new();
+    let mut fetched = None;
+    for url in API_URLS {
+        match fetch_from(ctx, api, url) {
+            Ok(d) => {
+                fetched = Some(d);
+                break;
+            }
+            Err(e) => {
+                api.log(ctx, LogLevel::Warning, format!("fetch {url} failed: {e}"));
+                last_err = e;
+            }
+        }
+    }
+    let Some(data) = fetched else {
+        if let Some(data) = stale {
+            return Ok(data);
+        }
+        return Err(last_err);
+    };
     if let Ok(json) = serde_json::to_string(&CacheEntry { ts: now_secs(), data: data.clone() }) {
         let w = api.write_cache(ctx, WriteCacheOption::new(CACHE_KEY, json));
         if !w.success {
@@ -286,6 +322,13 @@ mod tests {
         assert_eq!(filter_news(&news, " APPLE "), vec!["Apple news"]);
         assert_eq!(filter_news(&news, "天气"), vec!["天气预报"]);
         assert!(filter_news(&news, "zzz").is_empty());
+    }
+
+    #[test]
+    fn flags_non_2xx_status() {
+        assert_eq!(http_status_error(200), None);
+        assert_eq!(http_status_error(429).as_deref(), Some("HTTP 429"));
+        assert_eq!(http_status_error(0).as_deref(), Some("HTTP 0"));
     }
 
     #[test]
