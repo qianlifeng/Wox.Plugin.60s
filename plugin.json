@@ -2,7 +2,7 @@
   "Id": "6f920562-1570-4e63-991b-0b39e7d4a2e9",
   "Name": "每日60秒新闻",
   "Author": "qianlifeng",
-  "Version": "2.0.1",
+  "Version": "2.1.0",
   "MinWoxVersion": "2.5.2",
   "Description": "i18n:plugin_description",
   "Icon": "relative:icon.jpeg",
@@ -20,6 +20,31 @@
     { "Name": "debounce", "Params": { "IntervalMs": "300" } },
     { "Name": "ignoreAutoScore", "Params": {} }
   ],
+  "Widgets": [
+    {
+      "Id": "daily-news",
+      "Name": "i18n:widget_news_name",
+      "Description": "i18n:widget_news_description",
+      "Template": "list",
+      "Title": "i18n:widget_news_name",
+      "TitleIcon": "relative:icon.jpeg",
+      "RefreshIntervalSeconds": 3600,
+      "SettingDefinitions": [
+        {
+          "Type": "select",
+          "Value": {
+            "Key": "click_action",
+            "Label": "i18n:widget_click_action_label",
+            "DefaultValue": "search",
+            "Options": [
+              { "Label": "i18n:action_search_news", "Value": "search" },
+              { "Label": "i18n:action_copy", "Value": "copy" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "I18n": {
     "en_US": {
       "plugin_description": "Daily 60-second news based on https://60s.viki.moe/v2/60s",
@@ -30,7 +55,13 @@
       "action_copy": "Copy",
       "action_open_cover": "Open news image",
       "header_title": "60s news - %s",
-      "tip_prefix": "Tip: %s"
+      "tip_prefix": "Tip: %s",
+      "widget_news_name": "Daily 60s News",
+      "widget_news_description": "Read today's 60-second news headlines on the homepage.",
+      "widget_click_action_label": "Click Action",
+      "widget_empty_subtitle": "Try refreshing again later.",
+      "widget_search_headline": "Search: {title}",
+      "widget_copy_headline": "Copy: {title}"
     },
     "zh_CN": {
       "plugin_description": "基于 https://60s.viki.moe/v2/60s 的每日新闻展示",
@@ -41,7 +72,13 @@
       "action_copy": "复制",
       "action_open_cover": "打开新闻图片",
       "header_title": "每日60秒新闻 - %s",
-      "tip_prefix": "微语：%s"
+      "tip_prefix": "微语：%s",
+      "widget_news_name": "每日 60 秒新闻",
+      "widget_news_description": "在首页浏览每日 60 秒新闻要点。",
+      "widget_click_action_label": "点击行为",
+      "widget_empty_subtitle": "请稍后手动刷新重试。",
+      "widget_search_headline": "搜索：{title}",
+      "widget_copy_headline": "复制：{title}"
     }
   }
 }

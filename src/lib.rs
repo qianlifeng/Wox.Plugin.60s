@@ -1,9 +1,12 @@
+mod widget;
+
 use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
 use wox_plugin::{
-    export_wox_plugin, Context, CopyParams, HttpFetchOption, InitParams, LogLevel, OpenUrlOption,
-    PluginResult, Query, QueryResponse, QueryResult, ReadCacheOption, WoxApi, WoxImage, WoxPlugin,
-    WriteCacheOption,
+    export_wox_plugin, Context, CopyParams, GetWidgetSnapshotsOption, GetWidgetSnapshotsResult,
+    HttpFetchOption, InitParams, LogLevel, OpenUrlOption, PluginResult, Query, QueryResponse,
+    QueryResult, ReadCacheOption, RunWidgetActionOption, RunWidgetActionResult, WoxApi, WoxImage,
+    WoxPlugin, WriteCacheOption,
 };
 
 // The primary host can hit its Cloudflare quota (HTTP 429), so fall back to the official mirror.
@@ -148,9 +151,19 @@ fn fetch_from(ctx: &Context, api: &WoxApi, url: &str) -> Result<NewsData, String
 }
 
 fn fetch_news(ctx: &Context, api: &WoxApi) -> Result<NewsData, String> {
+    fetch_news_with_force(ctx, api, false)
+}
+
+fn fetch_news_with_force(
+    ctx: &Context,
+    api: &WoxApi,
+    force_refresh: bool,
+) -> Result<NewsData, String> {
     let cached = read_cached_entry(ctx, api);
-    if let Some((data, true)) = cached {
-        return Ok(data);
+    if !force_refresh {
+        if let Some((data, true)) = cached {
+            return Ok(data);
+        }
     }
     let stale = cached.map(|(data, _)| data);
     let mut last_err = String::new();
@@ -275,6 +288,24 @@ impl WoxPlugin for SixtySecondsPlugin {
             results.push(build_news_result(ctx, api, n).with_score(total - i as i64));
         }
         Ok(QueryResponse::from_results(results))
+    }
+
+    fn get_widget_snapshots(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: GetWidgetSnapshotsOption,
+    ) -> PluginResult<GetWidgetSnapshotsResult> {
+        widget::snapshots(ctx, api, option)
+    }
+
+    fn run_widget_action(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: RunWidgetActionOption,
+    ) -> PluginResult<RunWidgetActionResult> {
+        widget::widget_action(ctx, api, option)
     }
 }
 
