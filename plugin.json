@@ -2,7 +2,7 @@
   "Id": "6f920562-1570-4e63-991b-0b39e7d4a2e9",
   "Name": "每日60秒新闻",
   "Author": "qianlifeng",
-  "Version": "2.1.0",
+  "Version": "2.1.1",
   "MinWoxVersion": "2.5.2",
   "Description": "i18n:plugin_description",
   "Icon": "relative:icon.jpeg",
