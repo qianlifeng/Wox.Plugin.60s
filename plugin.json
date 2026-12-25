@@ -5,7 +5,7 @@
   "Version": "2.1.1",
   "MinWoxVersion": "2.5.2",
   "Description": "i18n:plugin_description",
-  "Icon": "relative:icon.jpeg",
+  "Icon": "relative:images/app.svg",
   "TriggerKeywords": ["60s"],
   "Runtime": "WASM",
   "Website": "https://github.com/qianlifeng/Wox.Plugin.60s",
@@ -27,7 +27,7 @@
       "Description": "i18n:widget_news_description",
       "Template": "list",
       "Title": "i18n:widget_news_name",
-      "TitleIcon": "relative:icon.jpeg",
+      "TitleIcon": "relative:images/app.svg",
       "RefreshIntervalSeconds": 3600,
       "SettingDefinitions": [
         {

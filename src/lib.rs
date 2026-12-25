@@ -37,7 +37,7 @@ struct CacheEntry {
 }
 
 fn plugin_icon() -> WoxImage {
-    WoxImage::relative_path("icon.jpeg")
+    WoxImage::relative_path("images/app.svg")
 }
 
 fn now_secs() -> u64 {
